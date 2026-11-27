@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frost Friday — Black Friday 2026 Deal Finder</title>
+<meta name="description" content="Real Black Friday 2026 deals, checked 27 November 2026: sale price, usual price, discount and an honest is-it-really-a-deal verdict for every listing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%230b6fa4' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M16 3v26M5 10l22 12M27 10L5 22'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <h1><span class="flake">❄</span> Frost Friday</h1>
+    <p class="tagline">Black Friday 2026 deal finder — every price checked today, with an honest verdict on whether it is really a deal.</p>
+    <p class="stats" id="stats-line">Loading deals…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar" role="search">
+    <div class="toolbar-row">
+      <input type="search" id="f-search" placeholder="Search deals — try “airpods” or “tv”…" aria-label="Search deals">
+      <select id="f-category" aria-label="Filter by category"></select>
+      <select id="f-store" aria-label="Filter by store"></select>
+      <select id="f-minoff" aria-label="Minimum discount">
+        <option value="0">Any discount</option>
+        <option value="25">25% off or more</option>
+        <option value="40">40% off or more</option>
+        <option value="50">50% off or more</option>
+      </select>
+      <select id="f-signal" aria-label="Filter by deal verdict">
+        <option value="all">Any verdict</option>
+        <option value="new-low">New lows only</option>
+        <option value="strong">Strong prices only</option>
+        <option value="routine">Routine sales</option>
+        <option value="modest">Modest cuts</option>
+      </select>
+      <select id="f-sort" aria-label="Sort deals">
+        <option value="best">Sort: best deal first</option>
+        <option value="discount">Sort: biggest discount</option>
+        <option value="savings">Sort: most money saved</option>
+        <option value="price-asc">Sort: lowest price</option>
+        <option value="price-desc">Sort: highest price</option>
+      </select>
+      <button class="btn ghost" type="button" id="clear-filters">Clear</button>
+    </div>
+    <p id="result-count" aria-live="polite"></p>
+  </div>
+
+  <section class="detail" id="detail" hidden>
+    <div id="detail-body"></div>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Black Friday deals"></section>
+
+  <section class="method">
+    <h2>How these deals were checked</h2>
+    <p>Every price on this page was read on <strong>27 November 2026</strong> from the deals source named under each deal — a store's own Black Friday release, or a deals roundup that names the store and the price it showed (9to5Toys, 9to5Google, Tom's Guide, CNET, CNN Underscored, GameGavel price history). The check time and source are printed on every card.</p>
+    <p>Each deal carries a verdict: <strong>NEW LOW</strong> means the lowest price the source has ever tracked; <strong>STRONG PRICE</strong> is a deep, genuine cut; <strong>ROUTINE SALE</strong> is a price that comes around often; <strong>MODEST CUT</strong> is a small discount worth knowing about. Where the same product is cheaper at a second store, the detail view shows the comparison.</p>
+    <p>Prices move through the day and some offers are members-only or time-limited. Open the store listing and confirm the price before buying.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Frost Friday — an independent Black Friday 2026 deal finder. Not affiliated with Amazon, Best Buy, Walmart, Apple, or any store listed. Store names and product names belong to their owners. Prices checked 27 November 2026, 07:10 UTC.</p>
+  </div>
+</footer>
+
+<script src="deals.js"></script>
+<script src="render.js"></script>
+<script src="filters.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
