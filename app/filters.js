@@ -1,5 +1,7 @@
-// filters.js — pure filter and sort logic for the deal list.
-// No DOM access: main.js passes state in and gets a sorted array back.
+// filters.js — pure filter, sort and aggregate logic for the deal list.
+// No DOM access: main.js passes state in and gets sorted arrays and
+// computed numbers back. Everything here derives from the deal data, so
+// the hero panels can never drift from the list below.
 
 (function (global) {
   "use strict";
@@ -72,22 +74,76 @@
     return out.sort();
   }
 
+  // Category counts for the browse pills, biggest first (ties: A–Z).
+  function categoryCounts(deals) {
+    var counts = {};
+    deals.forEach(function (d) {
+      counts[d.category] = (counts[d.category] || 0) + 1;
+    });
+    return Object.keys(counts)
+      .map(function (c) { return { category: c, count: counts[c] }; })
+      .sort(function (a, b) {
+        return b.count - a.count || (a.category < b.category ? -1 : 1);
+      });
+  }
+
+  // Headline numbers for the masthead stats line. Money totals skip the
+  // per-month streaming deals (their savings are monthly, not one-off),
+  // so the dollar figure is money a shopper actually keeps once.
   function stats(deals) {
     var total = deals.length;
     var storesSeen = {};
     var catsSeen = {};
     var best = null;
+    var totalSavings = 0;
+    var monthlySavings = 0;
+    var newLowCount = 0;
     deals.forEach(function (d) {
       storesSeen[d.store] = true;
       catsSeen[d.category] = true;
       if (!best || pctOff(d) > pctOff(best)) best = d;
+      if (d.unit) {
+        monthlySavings += d.was - d.sale;
+      } else {
+        totalSavings += d.was - d.sale;
+      }
+      if (d.signal === "new-low") newLowCount++;
     });
     return {
       total: total,
       storeCount: Object.keys(storesSeen).length,
       categoryCount: Object.keys(catsSeen).length,
-      bestPct: best ? Math.round(pctOff(best) * 100) : 0
+      bestPct: best ? Math.round(pctOff(best) * 100) : 0,
+      totalSavings: Math.round(totalSavings * 100) / 100,
+      monthlySavings: Math.round(monthlySavings * 100) / 100,
+      newLowCount: newLowCount
     };
+  }
+
+  // The n deals that save the most dollars (one-off deals only — a
+  // $350 vacuum beats a $8/mo subscription on this ranking).
+  function topSavings(deals, n) {
+    return deals
+      .filter(function (d) { return !d.unit; })
+      .slice()
+      .sort(function (a, b) { return (b.was - b.sale) - (a.was - a.sale) || pctOff(b) - pctOff(a); })
+      .slice(0, n);
+  }
+
+  // Products listed at two stores, each pair sorted cheapest first.
+  // Feeds the "same product, cheaper somewhere else" strip.
+  function comparePairs(deals) {
+    var groups = {};
+    var order = [];
+    deals.forEach(function (d) {
+      if (!d.compare) return;
+      if (!groups[d.compare]) { groups[d.compare] = []; order.push(d.compare); }
+      groups[d.compare].push(d);
+    });
+    return order.map(function (key) {
+      var list = groups[key].slice().sort(function (a, b) { return a.sale - b.sale; });
+      return { name: list[0].name, deals: list };
+    });
   }
 
   global.FROST_FILTERS = {
@@ -95,6 +151,9 @@
     sortDeals: sortDeals,
     categories: categories,
     stores: stores,
-    stats: stats
+    categoryCounts: categoryCounts,
+    stats: stats,
+    topSavings: topSavings,
+    comparePairs: comparePairs
   };
 })(window);

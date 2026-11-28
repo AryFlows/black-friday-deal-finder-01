@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frost Friday — Black Friday 2026 Deal Finder</title>
-<meta name="description" content="Real Black Friday 2026 deals, checked 27 November 2026: sale price, usual price, discount and an honest is-it-really-a-deal verdict for every listing.">
+<meta name="description" content="Black Friday 2026's biggest savings first: 37 real deals checked 27 November 2026, $3,936 in total savings, 4 new all-time lows — sale price, usual price, discount and an honest is-it-really-a-deal verdict for every listing.">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,12 +12,34 @@
 <header class="masthead">
   <div class="wrap">
     <h1><span class="flake">❄</span> Frost Friday</h1>
-    <p class="tagline">Black Friday 2026 deal finder — every price checked today, with an honest verdict on whether it is really a deal.</p>
+    <p class="tagline">Black Friday 2026 deal finder — the biggest savings first, every price checked 27 Nov 2026, with an honest verdict on whether it is really a deal.</p>
     <p class="stats" id="stats-line">Loading deals…</p>
   </div>
 </header>
 
+<section class="top" aria-label="Today's biggest savings">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Today's biggest savings</h2>
+      <p>Ranked by dollars off — these four deals save the most money of all 37.</p>
+    </div>
+    <div class="top-grid" id="top-deals"></div>
+  </div>
+</section>
+
+<section class="beats" aria-label="Same product, cheaper somewhere else">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Same product, cheaper somewhere else</h2>
+      <p>Two products are listed at two stores each — here they are side by side, cheapest first.</p>
+    </div>
+    <div class="beats-grid" id="beats"></div>
+  </div>
+</section>
+
 <main class="wrap">
+  <div class="pills" id="cat-pills" role="group" aria-label="Browse by category"></div>
+
   <div class="toolbar" role="search">
     <div class="toolbar-row">
       <input type="search" id="f-search" placeholder="Search deals — try “airpods” or “tv”…" aria-label="Search deals">
@@ -56,7 +78,7 @@
 
   <section class="method">
     <h2>How these deals were checked</h2>
-    <p>Every price on this page was read on <strong>27 November 2026</strong> from the deals source named under each deal — a store's own Black Friday release, or a deals roundup that names the store and the price it showed (9to5Toys, 9to5Google, Tom's Guide, CNET, CNN Underscored, GameGavel price history). The check time and source are printed on every card.</p>
+    <p>Every price on this page was read on <strong>27 November 2026</strong> from the deals source named under each deal — a store's own Black Friday release, or a deals roundup that names the store and the price it showed (9to5Toys, 9to5Google, Tom's Guide, CNET, CNN Underscored, GameGavel price history). The check time and source are printed on every card. The "biggest savings" and "cheaper somewhere else" panels above are computed from these same 37 prices — nothing is typed in by hand, so they can never drift from the list below.</p>
     <p>Each deal carries a verdict: <strong>NEW LOW</strong> means the lowest price the source has ever tracked; <strong>STRONG PRICE</strong> is a deep, genuine cut; <strong>ROUTINE SALE</strong> is a price that comes around often; <strong>MODEST CUT</strong> is a small discount worth knowing about. Where the same product is cheaper at a second store, the detail view shows the comparison.</p>
     <p>Prices move through the day and some offers are members-only or time-limited. Open the store listing and confirm the price before buying.</p>
   </section>
@@ -64,7 +86,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Frost Friday — an independent Black Friday 2026 deal finder. Not affiliated with Amazon, Best Buy, Walmart, Apple, or any store listed. Store names and product names belong to their owners. Prices checked 27 November 2026, 07:10 UTC.</p>
+    <p>Frost Friday — an independent Black Friday 2026 deal finder. Not affiliated with Amazon, Best Buy, Walmart, Apple, or any store listed. Store names and product names belong to their owners. Prices checked 27 November 2026, 07:10 UTC; page rebuilt 28 November 2026 with the same 37 checked prices.</p>
   </div>
 </footer>
 

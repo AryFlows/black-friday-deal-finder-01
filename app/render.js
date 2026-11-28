@@ -1,5 +1,7 @@
-// render.js — turns deal objects into HTML cards and the detail panel.
-// Pure string building; no network, no DOM writes here. main.js owns the DOM.
+// render.js — turns deal objects into HTML: grid cards, the "biggest
+// savings" hero cards, the cross-store comparison strip, and the detail
+// panel. Pure string building; no network, no DOM writes here. main.js
+// owns the DOM.
 
 (function (global) {
   "use strict";
@@ -58,20 +60,24 @@
     return d.getUTCDate() + " " + months[d.getUTCMonth()] + " " + d.getUTCFullYear() + ", " + hh + ":" + mm + " UTC";
   }
 
-  function iconFor(category) {
+  function iconFor(category, size) {
     var body = ICONS[category] || ICONS["Accessories"];
-    return '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
+    var px = size || 40;
+    return '<svg viewBox="0 0 48 48" width="' + px + '" height="' + px + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
   }
 
   function signalBadge(deal) {
     return '<span class="sig sig-' + deal.signal + '">' + SIGNAL_LABEL[deal.signal] + "</span>";
   }
 
+  // Grid card. The art band now leads with the discount in huge type —
+  // a shopper scanning the grid reads the deal before the product name.
   function cardHTML(deal) {
     var pct = pctOff(deal);
     return (
       '<article class="card" data-id="' + deal.id + '">' +
-      '<div class="art art-' + deal.signal + '" role="img" aria-label="' + esc(deal.category) + ' deal">' + iconFor(deal.category) + "</div>" +
+      '<div class="art art-' + deal.signal + '" role="img" aria-label="' + esc(deal.category) + ' deal, ' + pct + '% off">' +
+      iconFor(deal.category, 40) + '<span class="pct">−' + pct + "%</span></div>" +
       '<div class="card-body">' +
       '<div class="chips"><span class="chip store">' + esc(deal.store) + '</span>' +
       '<span class="chip cat">' + esc(deal.category) + "</span>" +
@@ -87,6 +93,47 @@
       '<a class="btn store-link" href="' + esc(deal.url) + '" target="_blank" rel="noopener">View at ' + esc(deal.store) + " →</a>" +
       '<button class="btn ghost detail-btn" type="button" data-detail="' + deal.id + '">Details</button>' +
       "</div></div></article>"
+    );
+  }
+
+  // Hero card for one of the biggest-saving deals. Rank is 1-based.
+  function topDealHTML(deal, rank) {
+    var pct = pctOff(deal);
+    return (
+      '<article class="top-card">' +
+      '<span class="rank">#' + rank + " BEST SAVE</span>" +
+      '<h3>' + esc(deal.name) + "</h3>" +
+      '<div class="store-row"><span class="chip store">' + esc(deal.store) + '</span>' +
+      '<span class="chip cat">' + esc(deal.category) + "</span>" +
+      '<span class="chip off">−' + pct + "%</span></div>" +
+      '<p class="prices"><span class="sale">' + money(deal.sale, deal.unit) + '</span> ' +
+      '<span class="was">' + money(deal.was, deal.unit) + "</span></p>" +
+      '<p class="save-line">Save ' + money(saveAmount(deal), deal.unit) + " · " + pct + "% off</p>" +
+      "<p>" + signalBadge(deal) + "</p>" +
+      '<a class="btn store-link" href="' + esc(deal.url) + '" target="_blank" rel="noopener">View at ' + esc(deal.store) + " →</a>" +
+      "</article>"
+    );
+  }
+
+  // One "same product, two stores" comparison card. `pair` carries the
+  // product name and its listings sorted cheapest first.
+  function beatHTML(pair) {
+    var winner = pair.deals[0];
+    var rows = pair.deals
+      .map(function (d, i) {
+        var tag = i === 0 ? ' <span class="win-tag">CHEAPEST</span>' : "";
+        return (
+          '<div class="beat-row' + (i === 0 ? " winner" : "") + '"><span>' + esc(d.store) + tag + "</span>" +
+          '<span class="beat-price">' + money(d.sale, d.unit) + "</span></div>"
+        );
+      })
+      .join("");
+    var verdict = pair.deals.length > 1
+      ? esc(winner.store) + " wins by " + money(pair.deals[1].sale - winner.sale, winner.unit) + " — same product, same specs."
+      : esc(winner.store) + " has the only listing found.";
+    return (
+      '<article class="beat-card"><h3>' + esc(pair.name) + "</h3>" + rows +
+      '<p class="beat-verdict">' + verdict + "</p></article>"
     );
   }
 
@@ -138,6 +185,8 @@
     saveAmount: saveAmount,
     checkedShort: checkedShort,
     cardHTML: cardHTML,
+    topDealHTML: topDealHTML,
+    beatHTML: beatHTML,
     detailHTML: detailHTML
   };
 })(window);

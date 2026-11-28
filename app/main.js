@@ -1,6 +1,7 @@
-// main.js — wires the page: toolbar state, grid rendering, detail panel.
-// Reads window.FROST_DEALS (deals.js), FROST_RENDER (render.js),
-// FROST_FILTERS (filters.js). No network calls anywhere.
+// main.js — wires the page: hero panels, category pills, toolbar state,
+// grid rendering, detail panel. Reads window.FROST_DEALS (deals.js),
+// FROST_RENDER (render.js), FROST_FILTERS (filters.js). No network
+// calls anywhere.
 
 (function () {
   "use strict";
@@ -22,6 +23,9 @@
   var countEl = document.getElementById("result-count");
   var detailEl = document.getElementById("detail");
   var detailBody = document.getElementById("detail-body");
+  var pillsEl = document.getElementById("cat-pills");
+  var topEl = document.getElementById("top-deals");
+  var beatsEl = document.getElementById("beats");
 
   function fillSelect(el, values, label) {
     el.innerHTML = "";
@@ -34,6 +38,50 @@
       o.value = v;
       o.textContent = v;
       el.appendChild(o);
+    });
+  }
+
+  function wholeDollars(n) {
+    return "$" + Math.round(n).toLocaleString("en-US");
+  }
+
+  // Hero: the four deals that save the most dollars, ranked.
+  function renderTop() {
+    if (!topEl) return;
+    var top = filters.topSavings(deals, 4);
+    topEl.innerHTML = top
+      .map(function (d, i) { return render.topDealHTML(d, i + 1); })
+      .join("");
+  }
+
+  // Cross-store strip: each product listed at two stores, cheapest first.
+  function renderBeats() {
+    if (!beatsEl) return;
+    beatsEl.innerHTML = filters.comparePairs(deals)
+      .map(function (pair) { return render.beatHTML(pair); })
+      .join("");
+  }
+
+  // Category pills with counts. Clicking one filters the grid and keeps
+  // the category <select> in sync, so the two controls never disagree.
+  function renderPills() {
+    if (!pillsEl) return;
+    var counts = filters.categoryCounts(deals);
+    var html = '<button class="pill" type="button" data-cat="all" aria-pressed="true">All <span class="n">' + deals.length + "</span></button>";
+    html += counts
+      .map(function (c) {
+        return '<button class="pill" type="button" data-cat="' + render.esc(c.category) + '" aria-pressed="false">' +
+          render.esc(c.category) + ' <span class="n">' + c.count + "</span></button>";
+      })
+      .join("");
+    pillsEl.innerHTML = html;
+  }
+
+  function syncPills() {
+    if (!pillsEl) return;
+    var buttons = pillsEl.querySelectorAll(".pill");
+    buttons.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-cat") === state.category ? "true" : "false");
     });
   }
 
@@ -75,7 +123,7 @@
     fillSelect(document.getElementById("f-store"), filters.stores(deals), "All stores");
 
     bind("f-search", "input", function (e) { state.q = e.target.value; renderGrid(); });
-    bind("f-category", "change", function (e) { state.category = e.target.value; renderGrid(); });
+    bind("f-category", "change", function (e) { state.category = e.target.value; syncPills(); renderGrid(); });
     bind("f-store", "change", function (e) { state.store = e.target.value; renderGrid(); });
     bind("f-minoff", "change", function (e) { state.minOff = Number(e.target.value) || 0; renderGrid(); });
     bind("f-signal", "change", function (e) { state.signal = e.target.value; renderGrid(); });
@@ -93,6 +141,7 @@
       document.getElementById("f-minoff").value = "0";
       document.getElementById("f-signal").value = "all";
       document.getElementById("f-sort").value = "best";
+      syncPills();
       renderGrid();
     });
 
@@ -101,6 +150,18 @@
       var btn = e.target.closest("[data-detail]");
       if (btn) openDetail(btn.getAttribute("data-detail"));
     });
+
+    // One delegated click handler for the category pills.
+    if (pillsEl) {
+      pillsEl.addEventListener("click", function (e) {
+        var pill = e.target.closest("[data-cat]");
+        if (!pill) return;
+        state.category = pill.getAttribute("data-cat");
+        document.getElementById("f-category").value = state.category;
+        syncPills();
+        renderGrid();
+      });
+    }
 
     // Press "/" anywhere (outside a text field) to jump to search.
     document.addEventListener("keydown", function (e) {
@@ -116,6 +177,9 @@
       openDetail(location.hash.slice(6));
     }
 
+    renderTop();
+    renderBeats();
+    renderPills();
     renderGrid();
 
     // Header stats, computed from the same data the grid shows.
@@ -124,7 +188,8 @@
     if (statsEl) {
       statsEl.textContent =
         s.total + " deals · " + s.storeCount + " stores · " + s.categoryCount +
-        " categories · deepest cut " + s.bestPct + "% off";
+        " categories · " + wholeDollars(s.totalSavings) + " total savings · " +
+        s.newLowCount + " new lows · deepest cut " + s.bestPct + "% off";
     }
 
     // Signal for screenshot tooling: the first render is complete.
